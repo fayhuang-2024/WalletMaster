@@ -27,6 +27,11 @@ class HomeViewModel(private val repository: WalletRepository) : ViewModel() {
     val monthlyExpense: StateFlow<Double> = _monthlyExpense.asStateFlow()
 
     init {
+        // 启动时先清理重复的银行卡账户
+        viewModelScope.launch {
+            repository.deduplicateBankAccounts()
+        }
+        
         viewModelScope.launch {
             repository.getAllAccounts().collect { _accounts.value = it }
         }

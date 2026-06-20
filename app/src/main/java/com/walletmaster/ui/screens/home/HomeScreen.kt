@@ -25,7 +25,8 @@ import java.util.*
 fun HomeScreen(
     viewModel: HomeViewModel,
     onNavigateToAddTransaction: (String) -> Unit,
-    onNavigateToTransfer: () -> Unit
+    onNavigateToTransfer: () -> Unit,
+    onNavigateToSmsMonitor: () -> Unit
 ) {
     val accounts by viewModel.accounts.collectAsState()
     val totalBalance by viewModel.totalBalance.collectAsState()
@@ -40,7 +41,16 @@ fun HomeScreen(
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = Primary,
                     titleContentColor = Color.White
-                )
+                ),
+                actions = {
+                    IconButton(onClick = onNavigateToSmsMonitor) {
+                        Icon(
+                            Icons.Default.Sms,
+                            contentDescription = "短信监控",
+                            tint = Color.White
+                        )
+                    }
+                }
             )
         }
     ) { padding ->

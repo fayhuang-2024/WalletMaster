@@ -16,6 +16,9 @@ sealed class Screen(val route: String) {
     }
     object Transfer : Screen("transfer")
     object TransactionList : Screen("transaction_list")
+    object SmsMonitor : Screen("sms_monitor")
+    object SmsScan : Screen("sms_scan")
+    object Trend : Screen("trend")
 }
 
 data class BottomNavItem(
@@ -27,5 +30,6 @@ data class BottomNavItem(
 val bottomNavItems = listOf(
     BottomNavItem(Screen.Home, "首页", Icons.Default.Home),
     BottomNavItem(Screen.Accounts, "账户", Icons.Default.AccountBalance),
-    BottomNavItem(Screen.TransactionList, "账单", Icons.Default.Receipt)
+    BottomNavItem(Screen.TransactionList, "账单", Icons.Default.Receipt),
+    BottomNavItem(Screen.Trend, "趋势", Icons.Default.TrendingUp)
 )

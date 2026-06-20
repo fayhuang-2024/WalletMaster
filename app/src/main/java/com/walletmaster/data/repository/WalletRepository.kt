@@ -27,11 +27,63 @@ class WalletRepository(private val db: AppDatabase) {
 
     fun getTotalBalance(): Flow<Double?> = accountDao.getTotalBalance()
 
-    suspend fun addAccount(account: Account): Long = accountDao.insertAccount(account)
+    suspend fun addAccount(account: Account): Long {
+        // 如果是银行卡类型，仅按卡号尾号去重（卡尾号是唯一标识）
+        if (account.type == AccountType.BANK_CARD && account.cardNumber.isNotEmpty()) {
+            val existingAccounts = accountDao.getAllAccountsSnapshot()
+            val alreadyExists = existingAccounts.any { existing ->
+                existing.type == AccountType.BANK_CARD &&
+                existing.cardNumber.takeLast(4) == account.cardNumber.takeLast(4)
+            }
+            if (alreadyExists) {
+                return -1
+            }
+        }
+        return accountDao.insertAccount(account)
+    }
 
     suspend fun updateAccount(account: Account) = accountDao.updateAccount(account)
 
     suspend fun deleteAccount(id: Long) = accountDao.deactivateAccount(id)
+
+    suspend fun getAllAccountsSnapshot(): List<Account> = accountDao.getAllAccountsSnapshot()
+
+    suspend fun updateAccountBalanceDirectly(accountId: Long, newBalance: Double) {
+        accountDao.updateBalance(accountId, newBalance)
+    }
+
+    /**
+     * 清理重复的银行卡账户
+     * 按卡号尾号分组，保留每组中创建时间最早的账户，删除其他重复账户
+     */
+    suspend fun deduplicateBankAccounts() {
+        val allAccounts = accountDao.getAllAccountsSnapshot()
+        val bankCards = allAccounts.filter { it.type == AccountType.BANK_CARD }
+        
+        // 按卡号尾号分组
+        val groupedByTail = bankCards.groupBy { it.cardNumber.takeLast(4) }
+        
+        var deletedCount = 0
+        for ((tail, accounts) in groupedByTail) {
+            if (accounts.size > 1) {
+                // 按创建时间排序，保留最早的
+                val sorted = accounts.sortedBy { it.createdAt }
+                val keep = sorted.first()
+                val toDelete = sorted.drop(1)
+                
+                android.util.Log.d("WalletRepository", "发现重复银行卡: 尾号$tail, 共${accounts.size}个账户, 保留id=${keep.id}, 删除${toDelete.size}个")
+                
+                for (account in toDelete) {
+                    accountDao.deactivateAccount(account.id)
+                    deletedCount++
+                }
+            }
+        }
+        
+        if (deletedCount > 0) {
+            android.util.Log.d("WalletRepository", "清理完成: 共删除${deletedCount}个重复账户")
+        }
+    }
 
     // ==================== 交易操作 ====================
 
@@ -198,4 +250,7 @@ class WalletRepository(private val db: AppDatabase) {
 
     suspend fun getMonthlyIncome(start: Long, end: Long): Double =
         transactionDao.getTotalIncome(start, end)
+
+    suspend fun getIncomeTransactionsInRange(start: Long, end: Long): List<Transaction> =
+        transactionDao.getIncomeTransactionsInRange(start, end)
 }

@@ -16,7 +16,9 @@ import androidx.navigation.navArgument
 import com.walletmaster.ui.navigation.*
 import com.walletmaster.ui.screens.accounts.*
 import com.walletmaster.ui.screens.home.*
+import com.walletmaster.ui.screens.settings.*
 import com.walletmaster.ui.screens.transaction.*
+import com.walletmaster.ui.screens.trend.*
 import com.walletmaster.ui.theme.WalletMasterTheme
 
 class MainActivity : ComponentActivity() {
@@ -80,6 +82,9 @@ fun MainApp() {
                     },
                     onNavigateToTransfer = {
                         navController.navigate(Screen.Transfer.route)
+                    },
+                    onNavigateToSmsMonitor = {
+                        navController.navigate(Screen.SmsMonitor.route)
                     }
                 )
             }
@@ -151,6 +156,28 @@ fun MainApp() {
                         navController.navigate(Screen.Transfer.route)
                     }
                 )
+            }
+
+            // 短信监控设置
+            composable(Screen.SmsMonitor.route) {
+                SmsMonitorScreen(
+                    onBack = { navController.popBackStack() },
+                    onNavigateToScan = {
+                        navController.navigate(Screen.SmsScan.route)
+                    }
+                )
+            }
+
+            // 自动扫描银行卡
+            composable(Screen.SmsScan.route) {
+                SmsScanScreen(
+                    onBack = { navController.popBackStack() }
+                )
+            }
+
+            // 工资趋势
+            composable(Screen.Trend.route) {
+                TrendScreen(repository = repository)
             }
         }
     }

@@ -47,4 +47,13 @@ interface TransactionDao {
         AND date BETWEEN :startDate AND :endDate
     """)
     suspend fun getTotalIncome(startDate: Long, endDate: Long): Double
+
+    // 获取指定日期范围内的收入交易列表（用于趋势分析）
+    @Query("""
+        SELECT * FROM transactions 
+        WHERE type = 'INCOME' 
+        AND date BETWEEN :startDate AND :endDate
+        ORDER BY date DESC
+    """)
+    suspend fun getIncomeTransactionsInRange(startDate: Long, endDate: Long): List<Transaction>
 }

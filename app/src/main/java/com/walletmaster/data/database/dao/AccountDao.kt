@@ -27,4 +27,7 @@ interface AccountDao {
 
     @Query("SELECT SUM(balance) FROM accounts WHERE isActive = 1")
     fun getTotalBalance(): Flow<Double?>
+
+    @Query("SELECT * FROM accounts WHERE isActive = 1 ORDER BY createdAt DESC")
+    suspend fun getAllAccountsSnapshot(): List<Account>
 }
