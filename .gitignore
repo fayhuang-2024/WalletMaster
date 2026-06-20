@@ -1,0 +1,34 @@
+# ====== 构建产物 ======
+*.apk
+*.aar
+*.ap_
+*.aab
+*.dex
+*.class
+
+# ====== Gradle ======
+.gradle/
+build/
+*/build/
+
+# ====== 本地配置 ======
+local.properties
+*.iml
+.idea/
+*.log
+
+# ====== 系统文件 ======
+.DS_Store
+Thumbs.db
+
+# ====== 外部构建 ======
+.externalNativeBuild/
+.cxx/
+
+# ====== 其他 ======
+/captures
+proguard/
+.navigation/
+bin/
+gen/
+out/
